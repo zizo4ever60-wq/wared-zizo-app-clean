@@ -5,9 +5,7 @@ package.domain = org.zizo
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,xlsx
 requirements = python3,kivy==2.3.0,openpyxl
-p4a.branch = master
-p4a.commit = 2024.01.21
-p4a.python_version = 3.11.8
+p4a.branch = v2024.01.21
 version = 0.1
 orientation = portrait
 fullscreen = 0
