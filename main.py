@@ -8,6 +8,18 @@ from kivy.core.text import LabelBase
 import os
 
 try:
+    from arabic_reshaper import reshape
+    from bidi.algorithm import get_display
+    def fix(t):
+        try:
+            return get_display(reshape(str(t)))
+        except:
+            return str(t)
+except:
+    def fix(t):
+        return str(t)
+
+try:
     base = os.path.dirname(os.path.abspath(__file__))
 except:
     base = '.'
@@ -16,13 +28,13 @@ FONT = None
 try:
     font_path = os.path.join(base, 'arabic.ttf')
     if os.path.exists(font_path):
-        LabelBase.register(name='Arabic', fn_regular=font_path)
+        LabelBase.register(name='Arabic', fn_regular=font_path, fn_bold=font_path)
         FONT = 'Arabic'
 except Exception as e:
     FONT = None
 
 def F():
-    return {'font_name': FONT} if FONT else {}
+    return {'font_name': FONT, 'bold': True} if FONT else {'bold': True}
 
 class WaredApp(App):
     def build(self):
@@ -52,7 +64,7 @@ class WaredApp(App):
 
     def make_ui(self):
         root = BoxLayout(orientation='vertical', padding=10, spacing=10)
-        self.search = TextInput(hint_text='ابحث عن شركة...', size_hint_y=None, height=50, multiline=False, **F())
+        self.search = TextInput(hint_text=fix('ابحث عن شركة...'), size_hint_y=None, height=50, multiline=False, **F())
         self.search.bind(text=self.on_search)
         root.add_widget(self.search)
         self.list_box = BoxLayout(orientation='vertical', size_hint_y=None, spacing=5)
@@ -65,15 +77,15 @@ class WaredApp(App):
 
     def show_companies(self, comps):
         self.list_box.clear_widgets()
-        self.list_box.add_widget(Label(text=f'شركات: {len(self.companies)} | أصناف: {sum(len(v) for v in self.items_by_company.values())}', size_hint_y=None, height=40, **F()))
+        self.list_box.add_widget(Label(text=fix(f'شركات: {len(self.companies)} | أصناف: {sum(len(v) for v in self.items_by_company.values())}'), size_hint_y=None, height=40, **F()))
         for c in comps[:500]:
-            b = Button(text=c, size_hint_y=None, height=55, **F())
+            b = Button(text=fix(c), size_hint_y=None, height=55, **F())
             b.bind(on_press=lambda btn, comp=c: self.show_items(comp))
             self.list_box.add_widget(b)
 
     def show_items(self, comp):
         self.list_box.clear_widgets()
-        back = Button(text='رجوع للشركات', size_hint_y=None, height=55, **F())
+        back = Button(text=fix('رجوع للشركات'), size_hint_y=None, height=55, **F())
         back.bind(on_press=lambda x: self.show_companies(self.companies))
         self.list_box.add_widget(back)
         items = self.items_by_company.get(comp.strip(), [])
@@ -82,9 +94,9 @@ class WaredApp(App):
                 if k.strip().lower() == comp.strip().lower():
                     items = self.items_by_company[k]
                     break
-        self.list_box.add_widget(Label(text=f'{comp} - {len(items)} صنف', size_hint_y=None, height=40, **F()))
+        self.list_box.add_widget(Label(text=fix(f'{comp} - {len(items)} صنف'), size_hint_y=None, height=40, **F()))
         for it in items[:1000]:
-            self.list_box.add_widget(Label(text=it, size_hint_y=None, height=40, **F()))
+            self.list_box.add_widget(Label(text=fix(it), size_hint_y=None, height=40, **F()))
 
     def on_search(self, inst, text):
         if text.strip() == '':
