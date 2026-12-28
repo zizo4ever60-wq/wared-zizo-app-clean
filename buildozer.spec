@@ -4,7 +4,7 @@ package.name = waredzizoapp
 package.domain = org.zizo
 source.dir = .
 version = 0.2
-requirements = python3,kivy==2.3.0
+requirements = python3,kivy,openpyxl
 orientation = portrait
 fullscreen = 1
 android.api = 33
