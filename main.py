@@ -4,7 +4,6 @@ from kivy.uix.textinput import TextInput
 from kivy.uix.button import Button
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.label import Label
-from openpyxl import load_workbook
 import os
 
 class WaredApp(App):
@@ -12,23 +11,36 @@ class WaredApp(App):
         self.companies = []
         self.items_by_company = {}
         try:
-            path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Sheet_clean.xlsx')
+            from openpyxl import load_workbook
+        except Exception as e:
+            self.companies = [f'openpyxl missing: {e}']
+            return self.make_ui()
+        try:
+            base = os.path.dirname(os.path.abspath(__file__))
+            path = os.path.join(base, 'Sheet_clean.xlsx')
             if not os.path.exists(path):
                 path = 'Sheet_clean.xlsx'
+            if not os.path.exists(path):
+                self.companies = [f'File not found: {path}']
+                return self.make_ui()
             wb = load_workbook(path, read_only=True, data_only=True)
             ws_g = wb['groups']
             for row in ws_g.iter_rows(min_row=2, values_only=True):
-                if row[1]:
+                if row and len(row) > 1 and row[1]:
                     self.companies.append(str(row[1]))
             ws_m = wb['materials']
             for row in ws_m.iter_rows(min_row=2, values_only=True):
+                if not row or len(row) < 3:
+                    continue
                 comp = str(row[2]) if row[2] else ''
                 name = str(row[1]) if row[1] else ''
                 if comp and name:
                     self.items_by_company.setdefault(comp, []).append(name)
         except Exception as e:
             self.companies = [f'Error: {e}']
+        return self.make_ui()
 
+    def make_ui(self):
         root = BoxLayout(orientation='vertical', padding=10, spacing=10)
         self.search = TextInput(hint_text='ابحث عن شركة...', size_hint_y=None, height=50, multiline=False)
         self.search.bind(text=self.on_search)
@@ -65,4 +77,5 @@ class WaredApp(App):
             filtered = [c for c in self.companies if text.lower() in c.lower()]
             self.show_companies(filtered)
 
-WaredApp().run()
+if __name__ == '__main__':
+    WaredApp().run()
