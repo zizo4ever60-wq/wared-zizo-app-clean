@@ -3,12 +3,12 @@ title = Wared Zizo
 package.name = waredzizo
 package.domain = org.zizo
 source.dir = .
-source.include_exts = py,png,jpg,kv,atlas,xlsx,ttf
+source.include_exts = py,png,jpg,kv,atlas,xlsx,ttf,html
 requirements = python3,kivy==2.3.0,openpyxl,et_xmlfile
 p4a.branch = v2024.01.21
 icon.filename = icon.png
 icon.adaptive_foreground_filename = icon.png
-version = 1.5
+version = 1.7
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
