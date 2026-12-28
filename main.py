@@ -5,52 +5,63 @@ from kivy.uix.button import Button
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.label import Label
 from kivy.core.text import LabelBase
-import os, re
+from kivy.clock import Clock
+import os, threading
 
 FORMS = {
-    'ا': ('\uFE8D','\uFE8E','\uFE8D','\uFE8E'),
-    'ب': ('\uFE8F','\uFE90','\uFE91','\uFE92'),
-    'ت': ('\uFE95','\uFE96','\uFE97','\uFE98'),
-    'ث': ('\uFE99','\uFE9A','\uFE9B','\uFE9C'),
-    'ج': ('\uFE9D','\uFE9E','\uFE9F','\uFEA0'),
-    'ح': ('\uFEA1','\uFEA2','\uFEA3','\uFEA4'),
-    'خ': ('\uFEA5','\uFEA6','\uFEA7','\uFEA8'),
-    'د': ('\uFEA9','\uFEAA','\uFEA9','\uFEAA'),
-    'ذ': ('\uFEAB','\uFEAC','\uFEAB','\uFEAC'),
-    'ر': ('\uFEAD','\uFEAE','\uFEAD','\uFEAE'),
-    'ز': ('\uFEAF','\uFEB0','\uFEAF','\uFEB0'),
-    'س': ('\uFEB1','\uFEB2','\uFEB3','\uFEB4'),
-    'ش': ('\uFEB5','\uFEB6','\uFEB7','\uFEB8'),
-    'ص': ('\uFEB9','\uFEBA','\uFEBB','\uFEBC'),
-    'ض': ('\uFEBD','\uFEBE','\uFEBF','\uFEC0'),
-    'ط': ('\uFEC1','\uFEC2','\uFEC3','\uFEC4'),
-    'ظ': ('\uFEC5','\uFEC6','\uFEC7','\uFEC8'),
-    'ع': ('\uFEC9','\uFECA','\uFECB','\uFECC'),
-    'غ': ('\uFECD','\uFECE','\uFECF','\uFED0'),
-    'ف': ('\uFED1','\uFED2','\uFED3','\uFED4'),
-    'ق': ('\uFED5','\uFED6','\uFED7','\uFED8'),
-    'ك': ('\uFED9','\uFEDA','\uFEDB','\uFEDC'),
-    'ل': ('\uFEDD','\uFEDE','\uFEDF','\uFEE0'),
-    'م': ('\uFEE1','\uFEE2','\uFEE3','\uFEE4'),
-    'ن': ('\uFEE5','\uFEE6','\uFEE7','\uFEE8'),
-    'ه': ('\uFEE9','\uFEEA','\uFEEB','\uFEEC'),
-    'و': ('\uFEED','\uFEEE','\uFEED','\uFEEE'),
-    'ي': ('\uFEF1','\uFEF2','\uFEF3','\uFEF4'),
-    'ة': ('\uFE93','\uFE94','\uFE93','\uFE94'),
-    'ى': ('\uFEF0','\uFEF0','\uFEF0','\uFEF0'),
+    'ا': (chr(0xFE8D),chr(0xFE8E),chr(0xFE8D),chr(0xFE8E)),
+    'ب': (chr(0xFE8F),chr(0xFE90),chr(0xFE91),chr(0xFE92)),
+    'ت': (chr(0xFE95),chr(0xFE96),chr(0xFE97),chr(0xFE98)),
+    'ث': (chr(0xFE99),chr(0xFE9A),chr(0xFE9B),chr(0xFE9C)),
+    'ج': (chr(0xFE9D),chr(0xFE9E),chr(0xFE9F),chr(0xFEA0)),
+    'ح': (chr(0xFEA1),chr(0xFEA2),chr(0xFEA3),chr(0xFEA4)),
+    'خ': (chr(0xFEA5),chr(0xFEA6),chr(0xFEA7),chr(0xFEA8)),
+    'د': (chr(0xFEA9),chr(0xFEAA),chr(0xFEA9),chr(0xFEAA)),
+    'ذ': (chr(0xFEAB),chr(0xFEAC),chr(0xFEAB),chr(0xFEAC)),
+    'ر': (chr(0xFEAD),chr(0xFEAE),chr(0xFEAD),chr(0xFEAE)),
+    'ز': (chr(0xFEAF),chr(0xFEB0),chr(0xFEAF),chr(0xFEB0)),
+    'س': (chr(0xFEB1),chr(0xFEB2),chr(0xFEB3),chr(0xFEB4)),
+    'ش': (chr(0xFEB5),chr(0xFEB6),chr(0xFEB7),chr(0xFEB8)),
+    'ص': (chr(0xFEB9),chr(0xFEBA),chr(0xFEBB),chr(0xFEBC)),
+    'ض': (chr(0xFEBD),chr(0xFEBE),chr(0xFEBF),chr(0xFEC0)),
+    'ط': (chr(0xFEC1),chr(0xFEC2),chr(0xFEC3),chr(0xFEC4)),
+    'ظ': (chr(0xFEC5),chr(0xFEC6),chr(0xFEC7),chr(0xFEC8)),
+    'ع': (chr(0xFEC9),chr(0xFECA),chr(0xFECB),chr(0xFECC)),
+    'غ': (chr(0xFECD),chr(0xFECE),chr(0xFECF),chr(0xFED0)),
+    'ف': (chr(0xFED1),chr(0xFED2),chr(0xFED3),chr(0xFED4)),
+    'ق': (chr(0xFED5),chr(0xFED6),chr(0xFED7),chr(0xFED8)),
+    'ك': (chr(0xFED9),chr(0xFEDA),chr(0xFEDB),chr(0xFEDC)),
+    'ل': (chr(0xFEDD),chr(0xFEDE),chr(0xFEDF),chr(0xFEE0)),
+    'م': (chr(0xFEE1),chr(0xFEE2),chr(0xFEE3),chr(0xFEE4)),
+    'ن': (chr(0xFEE5),chr(0xFEE6),chr(0xFEE7),chr(0xFEE8)),
+    'ه': (chr(0xFEE9),chr(0xFEEA),chr(0xFEEB),chr(0xFEEC)),
+    'و': (chr(0xFEED),chr(0xFEEE),chr(0xFEED),chr(0xFEEE)),
+    'ي': (chr(0xFEF1),chr(0xFEF2),chr(0xFEF3),chr(0xFEF4)),
+    'ة': (chr(0xFE93),chr(0xFE94),chr(0xFE93),chr(0xFE94)),
+    'ى': (chr(0xFEF0),chr(0xFEF0),chr(0xFEF0),chr(0xFEF0)),
 }
 NON_JOIN = set('ادذرزوة')
+CACHE = {}
+
+def is_arabic(s):
+    for ch in str(s):
+        if 0x600 <= ord(ch) <= 0x6FF:
+            return True
+    return False
 
 def fix(t):
     try:
         t = str(t)
-        if not re.search(r'[\u0600-\u06FF]', t):
+        if t in CACHE:
+            return CACHE[t]
+        if not is_arabic(t):
+            CACHE[t] = t
             return t
         words = t.split(' ')
-        out_words = []
+        out = []
         for word in words:
-            if not re.search(r'[\u0600-\u06FF]', word):
-                out_words.append(word)
+            if not is_arabic(word):
+                out.append(word)
                 continue
             res = []
             for i, ch in enumerate(word):
@@ -68,18 +79,20 @@ def fix(t):
                     res.append(ini)
                 else:
                     res.append(iso)
-            out_words.append(''.join(res)[::-1])
-        arabic = [w for w in out_words if re.search(r'[\u0600-\u06FF\uFE80-\uFEFF]', w)]
-        rev = arabic[::-1]
+            out.append(''.join(res)[::-1])
+        arabic_words = [w for w in out if is_arabic(w) or any(0xFE80 <= ord(c) <= 0xFEFF for c in w)]
+        rev = arabic_words[::-1]
         idx = 0
         final = []
-        for w in out_words:
-            if re.search(r'[\u0600-\u06FF\uFE80-\uFEFF]', w):
+        for w in out:
+            if is_arabic(w) or any(0xFE80 <= ord(c) <= 0xFEFF for c in w):
                 final.append(rev[idx])
                 idx += 1
             else:
                 final.append(w)
-        return ' '.join(final)
+        result = ' '.join(final)
+        CACHE[t] = result
+        return result
     except Exception:
         return str(t)
 
@@ -104,32 +117,6 @@ class WaredApp(App):
     def build(self):
         self.companies = []
         self.items_by_company = {}
-        try:
-            from openpyxl import load_workbook
-            path = os.path.join(base, 'Sheet_clean.xlsx')
-            if not os.path.exists(path):
-                path = 'Sheet_clean.xlsx'
-            wb = load_workbook(path, read_only=True, data_only=True)
-            ws_g = wb['groups']
-            for row in ws_g.iter_rows(min_row=2, values_only=True):
-                if row and len(row) > 1 and row[1] and str(row[1]).strip():
-                    self.companies.append(str(row[1]).strip())
-            ws_m = wb['materials']
-            for row in ws_m.iter_rows(min_row=2, values_only=True):
-                if not row or len(row) < 3:
-                    continue
-                comp = str(row[2]).strip() if row[2] else ''
-                name = str(row[1]).strip() if row[1] else ''
-                if comp and name:
-                    self.items_by_company.setdefault(comp, []).append(name)
-        except Exception as e:
-            self.companies = [f'Error: {e}']
-        try:
-            return self.make_ui()
-        except Exception as e:
-            return Label(text=f'Error: {e}', **F())
-
-    def make_ui(self):
         root = BoxLayout(orientation='vertical', padding=10, spacing=10)
         self.search = TextInput(hint_text=fix('ابحث عن شركة...'), size_hint_y=None, height=50, multiline=False, **F())
         self.search.bind(text=self.on_search)
@@ -139,8 +126,34 @@ class WaredApp(App):
         scroll = ScrollView()
         scroll.add_widget(self.list_box)
         root.add_widget(scroll)
-        self.show_companies(self.companies)
+        self.list_box.add_widget(Label(text=fix('جاري تحميل الشركات...'), size_hint_y=None, height=40, **F()))
+        Clock.schedule_once(lambda dt: self.load_data(), 0.5)
         return root
+
+    def load_data(self):
+        def worker():
+            try:
+                from openpyxl import load_workbook
+                path = os.path.join(base, 'Sheet_clean.xlsx')
+                if not os.path.exists(path):
+                    path = 'Sheet_clean.xlsx'
+                wb = load_workbook(path, read_only=True, data_only=True)
+                ws_g = wb['groups']
+                for row in ws_g.iter_rows(min_row=2, values_only=True):
+                    if row and len(row) > 1 and row[1] and str(row[1]).strip():
+                        self.companies.append(str(row[1]).strip())
+                ws_m = wb['materials']
+                for row in ws_m.iter_rows(min_row=2, values_only=True):
+                    if not row or len(row) < 3:
+                        continue
+                    comp = str(row[2]).strip() if row[2] else ''
+                    name = str(row[1]).strip() if row[1] else ''
+                    if comp and name:
+                        self.items_by_company.setdefault(comp, []).append(name)
+            except Exception as e:
+                self.companies = [f'Error: {e}']
+            Clock.schedule_once(lambda dt: self.show_companies(self.companies), 0)
+        threading.Thread(target=worker, daemon=True).start()
 
     def show_companies(self, comps):
         self.list_box.clear_widgets()
