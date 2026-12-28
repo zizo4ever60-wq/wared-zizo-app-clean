@@ -16,9 +16,7 @@ android.minapi = 21
 android.ndk = 25b
 android.sdk_path =
 android.ndk_path =
-android.build_tools_version = 34.0.0
 android.accept_sdk_license = True
-android.skip_update = True
 
 [buildozer]
 log_level = 2
