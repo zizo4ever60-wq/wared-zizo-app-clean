@@ -1,5 +1,6 @@
 from kivy.app import App
 from kivy.uix.label import Label
+from kivy.clock import Clock
 import os, html
 
 try:
@@ -32,12 +33,16 @@ class WaredApp(App):
         except Exception as e:
             self.companies = [f'Error: {e}']
 
-        html_path = os.path.join(base, 'index.html')
+        self.html_path = os.path.join(base, 'index.html')
         try:
-            self.make_html(html_path)
+            self.make_html(self.html_path)
         except Exception as e:
             return Label(text=f'Error HTML: {e}')
 
+        Clock.schedule_once(self.show_webview, 0.5)
+        return Label(text='جاري فتح المتصفح...')
+
+    def show_webview(self, dt):
         try:
             from jnius import autoclass
             PythonActivity = autoclass('org.kivy.android.PythonActivity')
@@ -45,11 +50,11 @@ class WaredApp(App):
             WebView = autoclass('android.webkit.WebView')
             wv = WebView(activity)
             wv.getSettings().setJavaScriptEnabled(True)
-            wv.loadUrl('file://' + html_path)
+            wv.loadUrl('file://' + self.html_path)
             activity.setContentView(wv)
-            return Label(text='Loading...')
         except Exception as e:
-            return Label(text=f'WebView Error: {e}\nCompanies: {len(self.companies)}')
+            self.root.clear_widgets()
+            self.root.add_widget(Label(text=f'WebView Error: {e}\nCompanies: {len(self.companies)}'))
 
     def make_html(self, html_path):
         total_items = sum(len(v) for v in self.items_by_company.values())
