@@ -1,6 +1,5 @@
 from kivy.app import App
 from kivy.uix.label import Label
-from kivy.clock import Clock
 import os, html
 
 try:
@@ -39,22 +38,38 @@ class WaredApp(App):
         except Exception as e:
             return Label(text=f'Error HTML: {e}')
 
-        Clock.schedule_once(self.show_webview, 0.5)
-        return Label(text='جاري فتح المتصفح...')
-
-    def show_webview(self, dt):
         try:
-            from jnius import autoclass
-            PythonActivity = autoclass('org.kivy.android.PythonActivity')
-            activity = PythonActivity.mActivity
-            WebView = autoclass('android.webkit.WebView')
-            wv = WebView(activity)
-            wv.getSettings().setJavaScriptEnabled(True)
-            wv.loadUrl('file://' + self.html_path)
-            activity.setContentView(wv)
+            self.open_webview_on_ui_thread()
         except Exception as e:
-            self.root.clear_widgets()
-            self.root.add_widget(Label(text=f'WebView Error: {e}\nCompanies: {len(self.companies)}'))
+            return Label(text=f'Error: {e}\nCompanies: {len(self.companies)}')
+
+        return Label(text='Loading...')
+
+    def open_webview_on_ui_thread(self):
+        from jnius import autoclass, JavaClass, java_method
+
+        html_path = self.html_path
+
+        class ShowRunnable(JavaClass):
+            __javaclass__ = 'java/lang/Runnable'
+
+            @java_method('()V')
+            def run(self):
+                try:
+                    PythonActivity = autoclass('org.kivy.android.PythonActivity')
+                    activity = PythonActivity.mActivity
+                    WebView = autoclass('android.webkit.WebView')
+                    wv = WebView(activity)
+                    wv.getSettings().setJavaScriptEnabled(True)
+                    wv.loadUrl('file://' + html_path)
+                    activity.setContentView(wv)
+                except Exception as e:
+                    pass
+
+        PythonActivity = autoclass('org.kivy.android.PythonActivity')
+        activity = PythonActivity.mActivity
+        runnable = ShowRunnable()
+        activity.runOnUiThread(runnable)
 
     def make_html(self, html_path):
         total_items = sum(len(v) for v in self.items_by_company.values())
