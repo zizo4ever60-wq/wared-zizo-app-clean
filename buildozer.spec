@@ -3,6 +3,7 @@ title = Wared Zizo App
 package.name = waredzizoapp
 package.domain = org.zizo
 source.dir = .
+source.include_exts = py,png,jpg,kv,atlas,xlsx
 version = 0.2
 requirements = python3,kivy,openpyxl
 orientation = portrait
