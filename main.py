@@ -1,5 +1,4 @@
 from kivy.app import App
-from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 import os, html
 
@@ -37,12 +36,18 @@ class WaredApp(App):
         try:
             self.make_html(html_path)
         except Exception as e:
-            return Label(text=f'Error: {e}')
+            return Label(text=f'Error HTML: {e}')
 
         try:
-            from kivy.uix.webview import WebView
-            wv = WebView(url='file://' + html_path)
-            return wv
+            from jnius import autoclass
+            PythonActivity = autoclass('org.kivy.android.PythonActivity')
+            activity = PythonActivity.mActivity
+            WebView = autoclass('android.webkit.WebView')
+            wv = WebView(activity)
+            wv.getSettings().setJavaScriptEnabled(True)
+            wv.loadUrl('file://' + html_path)
+            activity.setContentView(wv)
+            return Label(text='Loading...')
         except Exception as e:
             return Label(text=f'WebView Error: {e}\nCompanies: {len(self.companies)}')
 
