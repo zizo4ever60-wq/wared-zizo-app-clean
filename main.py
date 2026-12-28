@@ -135,7 +135,7 @@ class WaredApp(App):
         self.search.bind(text=self.on_search)
         root.add_widget(self.search)
         self.list_box = BoxLayout(orientation='vertical', size_hint_y=None, spacing=5)
-        self.list_box.bind(minimum_height=self.list_box.setdefault('height') if False else self.list_box.setter('height'))
+        self.list_box.bind(minimum_height=self.list_box.setter('height'))
         scroll = ScrollView()
         scroll.add_widget(self.list_box)
         root.add_widget(scroll)
