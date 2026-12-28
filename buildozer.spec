@@ -10,7 +10,8 @@ fullscreen = 1
 android.api = 33
 android.ndk = 25b
 android.archs = arm64-v8a
-p4a.branch = 2024.01.21
+p4a.branch = master
+p4a.commit = 2024.01.21
 android.permissions = INTERNET
 
 [buildozer]
