@@ -8,7 +8,7 @@ requirements = python3,kivy==2.3.0,openpyxl,et_xmlfile,pyjnius
 p4a.branch = v2024.01.21
 icon.filename = icon.png
 icon.adaptive_foreground_filename = icon.png
-version = 1.9
+version = 1.10
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
