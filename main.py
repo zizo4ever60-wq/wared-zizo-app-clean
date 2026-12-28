@@ -5,19 +5,93 @@ from kivy.uix.button import Button
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.label import Label
 from kivy.core.text import LabelBase
-import os
+import os, re
 
-try:
-    from arabic_reshaper import reshape
-    from bidi.algorithm import get_display
-    def fix(t):
-        try:
-            return get_display(reshape(str(t)))
-        except:
-            return str(t)
-except:
-    def fix(t):
-        return str(t)
+# --- إصلاح العربي جوه الكود نفسه ---
+FORMS = {
+    'ا': ('\uFE8D','\uFE8E','\uFE8D','\uFE8E'),
+    'ب': ('\uFE8F','\uFE90','\uFE91','\uFE92'),
+    'ت': ('\uFE95','\uFE96','\uFE97','\uFE98'),
+    'ث': ('\uFE99','\uFE9A','\uFE9B','\uFE9C'),
+    'ج': ('\uFE9D','\uFE9E','\uFE9F','\uFEA0'),
+    'ح': ('\uFEA1','\uFEA2','\uFEA3','\uFEA4'),
+    'خ': ('\uFEA5','\uFEA6','\uFEA7','\uFEA8'),
+    'د': ('\uFEA9','\uFEAA','\uFEA9','\uFEAA'),
+    'ذ': ('\uFEAB','\uFEAC','\uFEAB','\uFEAC'),
+    'ر': ('\uFEAD','\uFEAE','\uFEAD','\uFEAE'),
+    'ز': ('\uFEAF','\uFEB0','\uFEAF','\uFEB0'),
+    'س': ('\uFEB1','\uFEB2','\uFEB3','\uFEB4'),
+    'ش': ('\uFEB5','\uFEB6','\uFEB7','\uFEB8'),
+    'ص': ('\uFEB9','\uFEBA','\uFEBB','\uFEBC'),
+    'ض': ('\uFEBD','\uFEBE','\uFEBF','\uFEC0'),
+    'ط': ('\uFEC1','\uFEC2','\uFEC3','\uFEC4'),
+    'ظ': ('\uFEC5','\uFEC6','\uFEC7','\uFEC8'),
+    'ع': ('\uFEC9','\uFECA','\uFECB','\uFECC'),
+    'غ': ('\uFECD','\uFECE','\uFECF','\uFED0'),
+    'ف': ('\uFED1','\uFED2','\uFED3','\uFED4'),
+    'ق': ('\uFED5','\uFED6','\uFED7','\uFED8'),
+    'ك': ('\uFED9','\uFEDA','\uFEDB','\uFEDC'),
+    'ل': ('\uFEDD','\uFEDE','\uFEDF','\uFEE0'),
+    'م': ('\uFEE1','\uFEE2','\uFEE3','\uFEE4'),
+    'ن': ('\uFEE5','\uFEE6','\uFEE7','\uFEE8'),
+    'ه': ('\uFEE9','\uFEEA','\uFEEB','\uFEEC'),
+    'و': ('\uFEED','\uFEEE','\uFEED','\uFEEE'),
+    'ي': ('\uFEF1','\uFEF2','\uFEF3','\uFEF4'),
+    'ة': ('\uFE93','\uFE94','\uFE93','\uFE94'),
+    'ى': ('\uFEF0','\uFEF0','\uFEF0','\uFEF0'),
+    'ؤ': ('\uFE86','\uFE86','\uFE86','\uFE86'),
+    'ئ': ('\uFE89','\uFE8A','\uFE8B','\uFE8C'),
+    'ء': ('\uFE80','\uFE80','\uFE80','\uFE80'),
+    'آ': ('\uFE81','\uFE82','\uFE81','\uFE82'),
+    'أ': ('\uFE83','\uFE84','\uFE83','\uFE84'),
+    'إ': ('\uFE87','\uFE88','\uFE87','\uFE88'),
+}
+NON_JOIN_NEXT = set('ادذرزوةؤآأإء')
+
+def reshape_word(word):
+    res = []
+    for i, ch in enumerate(word):
+        if ch not in FORMS:
+            res.append(ch)
+            continue
+        prev_conn = i > 0 and word[i-1] in FORMS and word[i-1] not in NON_JOIN_NEXT
+        next_conn = i < len(word)-1 and word[i+1] in FORMS and ch not in NON_JOIN_NEXT
+        iso, fin, ini, med = FORMS[ch]
+        if prev_conn and next_conn:
+            res.append(med)
+        elif prev_conn:
+            res.append(fin)
+        elif next_conn:
+            res.append(ini)
+        else:
+            res.append(iso)
+    return ''.join(res)
+
+def fix(t):
+    t = str(t)
+    if not re.search(r'[\u0600-\u06FF]', t):
+        return t
+    parts = re.split(r'(\s+)', t)
+    fixed_parts = []
+    for p in parts:
+        if re.search(r'[\u0600-\u06FF]', p):
+            fixed_parts.append(reshape_word(p)[::-1])
+        else:
+            fixed_parts.append(p)
+    arabic_parts = [p for p in fixed_parts if p.strip()]
+    other_parts = [p for p in fixed_parts if not p.strip()]
+    # عكس ترتيب الكلمات العربية بس، ونسيب الأرقام والمسافات
+    rev = arabic_parts[::-1]
+    out = []
+    idx = 0
+    for p in fixed_parts:
+        if p.strip():
+            out.append(rev[idx])
+            idx += 1
+        else:
+            out.append(p)
+    return ''.join(out)
+# --- نهاية إصلاح العربي ---
 
 try:
     base = os.path.dirname(os.path.abspath(__file__))
